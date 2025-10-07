@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roleta Europeia Completa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d2e 0%, #1a5e3e 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            color: #ffd700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #0a3d2e;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 0 15px #8b4513, 0 0 30px rgba(0,0,0,0.5);
+            transition: transform 4s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+        
+        .wheel-number {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            left: 50%;
+            top: 0;
+            transform-origin: left bottom;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+        }
+        
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: #ffd700;
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0a3d2e;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 70px;
+            background: #ff0000;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 5;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 350px;
+        }
+        
+        .credit-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .credit-btn {
+            flex: 1;
+            padding: 12px;
+            background: #1a5e3e;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .credit-btn:hover {
+            background: #2a7e5e;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background: #b31217;
+        }
+        
+        .reset-btn:hover {
+            background: #d31217;
+        }
+        
+        .betting-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .bet-option {
+            padding: 12px 5px;
+            background: #1a5e3e;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .bet-option:hover {
+            background: #2a7e5e;
+            transform: translateY(-2px);
+        }
+        
+        .bet-option.selected {
+            background: #ffd700;
+            color: #0a3d2e;
+            box-shadow: 0 0 10px #ffd700;
+        }
+        
+        .number-bets {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .number-bet {
+            padding: 10px 5px;
+            background: #1a5e3e;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .number-bet:hover {
+            background: #2a7e5e;
+        }
+        
+        .number-bet.selected {
+            background: #ffd700;
+            color: #0a3d2e;
+            box-shadow: 0 0 5px #ffd700;
+        }
+        
+        .bet-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .bet-amount {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .spin-btn {
+            padding: 15px;
+            background: linear-gradient(to bottom, #e52d27, #b31217);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #8a0b0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .spin-btn:hover {
+            background: linear-gradient(to bottom, #ff4d4d, #d31217);
+            transform: translateY(-2px);
+        }
+        
+        .spin-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8a0b0f;
+        }
+        
+        .spin-btn:disabled {
+            background: #666;
+            box-shadow: 0 5px 0 #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .stat-box {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            height: 40px;
+            margin: 10px 0;
+            color: #ffd700;
+        }
+        
+        .history {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+            max-width: 350px;
+        }
+        
+        .history-item {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .red {
+            background: #e52d27;
+        }
+        
+        .black {
+            background: #1a1a1a;
+        }
+        
+        .green {
+            background: #00a86b;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes win {
+            0% { background-color: #ffd700; }
+            50% { background-color: #ffed4e; }
+            100% { background-color: #ffd700; }
+        }
+        
+        .win-animation {
+            animation: win 0.5s 3;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .wheel-container {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .controls {
+                width: 100%;
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Roleta Europeia</h1>
+            <p class="subtitle">Todos os números e cores | Sistema de créditos</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <div class="wheel" id="wheel"></div>
+                <div class="wheel-center">ROULETTE<br>EUROPEAN</div>
+            </div>
+            
+            <div class="controls">
+                <div class="credit-controls">
+                    <button class="credit-btn" id="addCredit">
+                        <i class="fas fa-coins"></i> +100 Créditos
+                    </button>
+                    <button class="credit-btn reset-btn" id="resetGame">
+                        <i class="fas fa-redo"></i> Zerar
+                    </button>
+                </div>
+                
+                <div class="result" id="result">Faça sua aposta</div>
+                
+                <div class="betting-options">
+                    <button class="bet-option" data-bet="vermelho">Vermelho</button>
+                    <button class="bet-option" data-bet="preto">Preto</button>
+                    <button class="bet-option" data-bet="verde">Zero</button>
+                    <button class="bet-option" data-bet="par">Par</button>
+                    <button class="bet-option" data-bet="impar">Ímpar</button>
+                    <button class="bet-option" data-bet="1a18">1-18</button>
+                    <button class="bet-option" data-bet="19a36">19-36</button>
+                    <button class="bet-option" data-bet="1a12">1-12</button>
+                    <button class="bet-option" data-bet="13a24">13-24</button>
+                    <button class="bet-option" data-bet="25a36">25-36</button>
+                </div>
+                
+                <div class="number-bets" id="numberBets">
+                    <!-- Os números serão gerados via JavaScript -->
+                </div>
+                
+                <div class="bet-controls">
+                    <input type="number" class="bet-amount" id="betAmount" value="10" min="1">
+                    <button class="spin-btn" id="spinBtn">
+                        <i class="fas fa-play"></i> GIRAR
+                    </button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Saldo</div>
+                        <div class="stat-value" id="balance">1000</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Aposta</div>
+                        <div class="stat-value" id="currentBet">0</div>
+                    </div>
+                </div>
+                
+                <div class="history" id="history"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spinBtn');
+            const result = document.getElementById('result');
+            const balanceEl = document.getElementById('balance');
+            const currentBetEl = document.getElementById('currentBet');
+            const betAmount = document.getElementById('betAmount');
+            const historyEl = document.getElementById('history');
+            const betOptions = document.querySelectorAll('.bet-option');
+            const numberBetsContainer = document.getElementById('numberBets');
+            const addCreditBtn = document.getElementById('addCredit');
+            const resetGameBtn = document.getElementById('resetGame');
+            
+            // Estado do jogo
+            let balance = 1000;
+            let currentBet = { type: null, amount: 0, number: null };
+            let isSpinning = false;
+            let history = [];
+            
+            // Números da roleta europeia (0-36) com cores corretas
+            const rouletteNumbers = [
+                { number: 0, color: 'green' },
+                { number: 32, color: 'red' }, { number: 15, color: 'black' }, { number: 19, color: 'red' },
+                { number: 4, color: 'black' }, { number: 21, color: 'red' }, { number: 2, color: 'black' },
+                { number: 25, color: 'red' }, { number: 17, color: 'black' }, { number: 34, color: 'red' },
+                { number: 6, color: 'black' }, { number: 27, color: 'red' }, { number: 13, color: 'black' },
+                { number: 36, color: 'red' }, { number: 11, color: 'black' }, { number: 30, color: 'red' },
+                { number: 8, color: 'black' }, { number: 23, color: 'red' }, { number: 10, color: 'black' },
+                { number: 5, color: 'red' }, { number: 24, color: 'black' }, { number: 16, color: 'red' },
+                { number: 33, color: 'black' }, { number: 1, color: 'red' }, { number: 20, color: 'black' },
+                { number: 14, color: 'red' }, { number: 31, color: 'black' }, { number: 9, color: 'red' },
+                { number: 22, color: 'black' }, { number: 18, color: 'red' }, { number: 29, color: 'black' },
+                { number: 7, color: 'red' }, { number: 28, color: 'black' }, { number: 12, color: 'red' },
+                { number: 35, color: 'black' }, { number: 3, color: 'red' }, { number: 26, color: 'black' }
+            ];
+            
+            // Criar a roleta visual
+            function createWheel() {
+                wheel.innerHTML = '';
+                const totalNumbers = rouletteNumbers.length;
+                const angle = 360 / totalNumbers;
+                
+                rouletteNumbers.forEach((num, index) => {
+                    const numberEl = document.createElement('div');
+                    numberEl.className = `wheel-number`;
+                    numberEl.textContent = num.number;
+                    
+                    // Definir cor de fundo
+                    if (num.color === 'red') {
+                        numberEl.style.background = '#e52d27';
+                    } else if (num.color === 'black') {
+                        numberEl.style.background = '#1a1a1a';
+                    } else {
+                        numberEl.style.background = '#00a86b';
+                    }
+                    
+                    // Posicionar no círculo
+                    const rotateAngle = angle * index;
+                    numberEl.style.transform = `rotate(${rotateAngle}deg)`;
+                    
+                    wheel.appendChild(numberEl);
+                });
+            }
+            
+            // Criar botões de números para apostas
+            function createNumberButtons() {
+                numberBetsContainer.innerHTML = '';
+                
+                for (let i = 0; i <= 36; i++) {
+                    const numberBtn = document.createElement('button');
+                    numberBtn.className = 'number-bet';
+                    numberBtn.textContent = i;
+                    numberBtn.dataset.number = i;
+                    
+                    // Definir cor do número
+                    const numberData = rouletteNumbers.find(item => item.number === i);
+                    if (numberData) {
+                        if (numberData.color === 'red') {
+                            numberBtn.style.background = '#e52d27';
+                        } else if (numberData.color === 'black') {
+                            numberBtn.style.background = '#1a1a1a';
+                        } else {
+                            numberBtn.style.background = '#00a86b';
+                        }
+                    }
+                    
+                    numberBtn.addEventListener('click', function() {
+                        if (isSpinning) return;
+                        
+                        // Desselecionar todos os números
+                        document.querySelectorAll('.number-bet').forEach(btn => {
+                            btn.classList.remove('selected');
+                        });
+                        
+                        // Desselecionar outras apostas
+                        betOptions.forEach(opt => opt.classList.remove('selected'));
+                        
+                        // Selecionar este número
+                        this.classList.add('selected');
+                        currentBet.type = 'numero';
+                        currentBet.number = parseInt(this.dataset.number);
+                        updateCurrentBet();
+                    });
+                    
+                    numberBetsContainer.appendChild(numberBtn);
+                }
+            }
+            
+            // Selecionar tipo de aposta
+            betOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (isSpinning) return;
+                    
+                    // Desselecionar todos
+                    betOptions.forEach(opt => opt.classList.remove('selected'));
+                    document.querySelectorAll('.number-bet').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    
+                    // Selecionar este
+                    this.classList.add('selected');
+                    currentBet.type = this.dataset.bet;
+                    currentBet.number = null;
+                    updateCurrentBet();
+                });
+            });
+            
+            // Adicionar créditos
+            addCreditBtn.addEventListener('click', function() {
+                balance += 100;
+                balanceEl.textContent = balance;
+                result.textContent = "+100 créditos adicionados!";
+                result.style.color = "#ffd700";
+                
+                setTimeout(() => {
+                    if (!isSpinning) {
+                        result.textContent = "Faça sua aposta";
+                    }
+                }, 2000);
+            });
+            
+            // Zerar o jogo
+            resetGameBtn.addEventListener('click', function() {
+                if (isSpinning) return;
+                
+                balance = 1000;
+                balanceEl.textContent = balance;
+                currentBet = { type: null, amount: 0, number: null };
+                currentBetEl.textContent = '0';
+                betAmount.value = '10';
+                history = [];
+                historyEl.innerHTML = '';
+                
+                // Desselecionar todas as apostas
+                betOptions.forEach(opt => opt.classList.remove('selected'));
+                document.querySelectorAll('.number-bet').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                result.textContent = "Jogo zerado!";
+                result.style.color = "#ffd700";
+                
+                setTimeout(() => {
+                    result.textContent = "Faça sua aposta";
+                }, 2000);
+            });
+            
+            // Atualizar display da aposta atual
+            function updateCurrentBet() {
+                const amount = parseInt(betAmount.value) || 0;
+                currentBet.amount = amount;
+                currentBetEl.textContent = amount;
+            }
+            
+            // Girar a roleta
+            spinBtn.addEventListener('click', function() {
+                if (isSpinning) return;
+                
+                const amount = parseInt(betAmount.value) || 0;
+                
+                // Validar aposta
+                if (!currentBet.type) {
+                    result.textContent = "Selecione um tipo de aposta!";
+                    result.style.color = "#ff4444";
+                    return;
+                }
+                
+                if (amount < 1) {
+                    result.textContent = "Valor de aposta inválido!";
+                    result.style.color = "#ff4444";
+                    return;
+                }
+                
+                if (amount > balance) {
+                    result.textContent = "Saldo insuficiente!";
+                    result.style.color = "#ff4444";
+                    return;
+                }
+                
+                // Iniciar giro
+                isSpinning = true;
+                balance -= amount;
+                balanceEl.textContent = balance;
+                updateCurrentBet();
+                
+                // Efeito visual de giro
+                const spins = 5 + Math.random() * 5; // 5-10 rotações completas
+                const degrees = spins * 360 + Math.floor(Math.random() * 360);
+                
+                wheel.style.transform = `rotate(${degrees}deg)`;
+                result.textContent = "Girando...";
+                result.style.color = "#ffd700";
+                spinBtn.disabled = true;
+                
+                // Determinar resultado após o giro
+                setTimeout(() => {
+                    const resultIndex = Math.floor(Math.random() * rouletteNumbers.length);
+                    const resultNumber = rouletteNumbers[resultIndex];
+                    
+                    // Exibir resultado
+                    displayResult(resultNumber);
+                    
+                    // Verificar se ganhou
+                    checkWin(resultNumber);
+                    
+                    // Atualizar histórico
+                    updateHistory(resultNumber);
+                    
+                    // Reativar controles
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                }, 4000);
+            });
+            
+            // Exibir resultado
+            function displayResult(resultNumber) {
+                result.textContent = `Número: ${resultNumber.number} (${resultNumber.color === 'red' ? 'Vermelho' : resultNumber.color === 'black' ? 'Preto' : 'Verde'})`;
+                result.style.color = resultNumber.color === 'red' ? '#e52d27' : 
+                                    resultNumber.color === 'black' ? '#1a1a1a' : '#00a86b';
+            }
+            
+            // Verificar se o jogador ganhou
+            function checkWin(resultNumber) {
+                let multiplier = 0;
+                const betAmount = currentBet.amount;
+                
+                switch(currentBet.type) {
+                    case 'vermelho':
+                        multiplier = resultNumber.color === 'red' ? 2 : 0;
+                        break;
+                    case 'preto':
+                        multiplier = resultNumber.color === 'black' ? 2 : 0;
+                        break;
+                    case 'verde':
+                        multiplier = resultNumber.number === 0 ? 35 : 0;
+                        break;
+                    case 'par':
+                        multiplier = (resultNumber.number !== 0 && resultNumber.number % 2 === 0) ? 2 : 0;
+                        break;
+                    case 'impar':
+                        multiplier = (resultNumber.number !== 0 && resultNumber.number % 2 === 1) ? 2 : 0;
+                        break;
+                    case '1a18':
+                        multiplier = (resultNumber.number >= 1 && resultNumber.number <= 18) ? 2 : 0;
+                        break;
+                    case '19a36':
+                        multiplier = (resultNumber.number >= 19 && resultNumber.number <= 36) ? 2 : 0;
+                        break;
+                    case '1a12':
+                        multiplier = (resultNumber.number >= 1 && resultNumber.number <= 12) ? 3 : 0;
+                        break;
+                    case '13a24':
+                        multiplier = (resultNumber.number >= 13 && resultNumber.number <= 24) ? 3 : 0;
+                        break;
+                    case '25a36':
+                        multiplier = (resultNumber.number >= 25 && resultNumber.number <= 36) ? 3 : 0;
+                        break;
+                    case 'numero':
+                        multiplier = (currentBet.number === resultNumber.number) ? 35 : 0;
+                        break;
+                }
+                
+                if (multiplier > 0) {
+                    const winAmount = betAmount * multiplier;
+                    balance += winAmount;
+                    balanceEl.textContent = balance;
+                    result.textContent += ` - Ganhou ${winAmount}!`;
+                    
+                    // Efeito visual de vitória
+                    balanceEl.classList.add('win-animation');
+                    setTimeout(() => balanceEl.classList.remove('win-animation'), 1500);
+                } else {
+                    result.textContent += ` - Perdeu ${betAmount}`;
+                }
+                
+                // Resetar aposta
+                currentBet = { type: null, amount: 0, number: null };
+                betOptions.forEach(opt => opt.classList.remove('selected'));
+                document.querySelectorAll('.number-bet').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                currentBetEl.textContent = '0';
+            }
+            
+            // Atualizar histórico
+            function updateHistory(resultNumber) {
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${resultNumber.color}`;
+                historyItem.textContent = resultNumber.number;
+                historyEl.insertBefore(historyItem, historyEl.firstChild);
+                
+                // Manter apenas os últimos 12 resultados
+                if (historyEl.children.length > 12) {
+                    historyEl.removeChild(historyEl.lastChild);
+                }
+            }
+            
+            // Atualizar aposta quando o valor mudar
+            betAmount.addEventListener('input', updateCurrentBet);
+            
+            // Inicializar a roleta
+            createWheel();
+            createNumberButtons();
+        });
+    </script>
+</body>
+</html>
